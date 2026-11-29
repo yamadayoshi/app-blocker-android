@@ -3,3 +3,17 @@ build/
 local.properties
 .idea/
 *.iml
+
+# Built packages, wherever they end up
+*.apk
+*.aab
+
+# Release signing: the key and its passwords must never be committed
+.android/
+*.jks
+*.keystore
+keystore.properties
+
+# macOS and Kotlin caches
+.DS_Store
+.kotlin/

@@ -1,7 +1,22 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+/**
+ * Release signing settings, read from keystore.properties at the project root
+ * (git-ignored; see keystore.properties.example) or, if missing, from
+ * environment variables. Without them the release APK is built unsigned.
+ */
+val keystoreProps = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun signingValue(key: String, env: String): String? =
+    keystoreProps.getProperty(key) ?: System.getenv(env)
 
 android {
     namespace = "com.yamadayoshi.appblocker"
@@ -15,8 +30,24 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        create("release") {
+            signingValue("storeFile", "APPBLOCKER_STORE_FILE")?.let { path ->
+                // Relative paths are resolved from the project root (e.g. .android/…)
+                storeFile = rootProject.file(path.replaceFirst("~", System.getProperty("user.home")))
+                storePassword = signingValue("storePassword", "APPBLOCKER_STORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "APPBLOCKER_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "APPBLOCKER_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            // Signed only when the signing settings above are available
+            signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
