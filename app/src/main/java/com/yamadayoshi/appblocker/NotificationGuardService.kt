@@ -2,6 +2,10 @@ package com.yamadayoshi.appblocker
 
 import android.app.Notification
 import android.content.SharedPreferences
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
@@ -30,13 +34,25 @@ class NotificationGuardService : NotificationListenerService() {
         policy = BlockPolicy(this, prefs)
     }
 
+    // Blocking turned off from Settings is noticed right away
+    private val accessibilityObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) = BlockingWatch.check(this@NotificationGuardService)
+    }
+
     override fun onListenerConnected() {
         prefs.registerListener(prefsListener)
+        contentResolver.registerContentObserver(
+            Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, accessibilityObserver
+        )
         sweep()
+        // Android reconnects this listener by itself after App Blocker is
+        // force-stopped (which turns blocking off), so a force-stop is noticed here
+        BlockingWatch.check(this)
     }
 
     override fun onListenerDisconnected() {
         prefs.unregisterListener(prefsListener)
+        contentResolver.unregisterContentObserver(accessibilityObserver)
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {

@@ -2,10 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Telegram alerts: sends intruder records to the user's own bot -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <!-- Intruder detection: front-camera photo and location after repeated wrong attempts -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />
     <!--
       Lets intruder detection turn location on briefly when it's off. Can't be
@@ -15,14 +20,6 @@
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
-
-    <!--
-      Removes a permission AndroidX libraries add on their own for receivers
-      registered through ContextCompat below Android 13; this app doesn't use it.
-    -->
-    <uses-permission
-        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-        tools:node="remove" />
 
     <!-- Lets us list the installed apps that appear in the launcher -->
     <queries>
@@ -117,7 +114,7 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- Quick Settings tile to open the app while its icon is hidden -->
+        <!-- Quick Settings tile: a shortcut to open App Blocker (behind the PIN) -->
         <service
             android:name=".OpenTileService"
             android:exported="true"

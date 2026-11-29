@@ -8,8 +8,8 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
 /**
- * Quick Settings tile that opens App Blocker (which asks for the PIN/pattern).
- * Used to open the app while its launcher icon is hidden.
+ * Quick Settings tile that opens App Blocker (which asks for the PIN/pattern):
+ * a quick way in, e.g. while the launcher icon is disguised.
  */
 class OpenTileService : TileService() {
 

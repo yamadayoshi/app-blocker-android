@@ -21,7 +21,7 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no" />
 
-        <!-- Long-pressing the lock opens App Blocker (useful while its icon is hidden) -->
+        <!-- Long-pressing the lock opens App Blocker (behind the PIN) -->
         <FrameLayout
             android:id="@+id/lockBadge"
             android:layout_width="44dp"

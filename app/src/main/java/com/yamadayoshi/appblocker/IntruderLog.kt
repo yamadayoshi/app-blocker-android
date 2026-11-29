@@ -14,7 +14,12 @@ data class IntruderRecord(
     val accuracyMeters: Float? = null,
     /** Location was turned off on the device when this was recorded. */
     val locationOff: Boolean = false,
-)
+    /** Telegram alert progress: the photo (or text) message, and the location. */
+    val alertPhotoSent: Boolean = false,
+    val alertLocationSent: Boolean = false,
+) {
+    val alertDone: Boolean get() = alertPhotoSent && alertLocationSent
+}
 
 /**
  * Intruder records, stored only on this device (app-private storage, outside
@@ -57,6 +62,11 @@ object IntruderLog {
         write(ctx, read(ctx).filter { it.time != record.time })
     }
 
+    /** Marks every record as already alerted (used when Telegram is first connected). */
+    @Synchronized
+    fun markAllAlerted(ctx: Context) =
+        write(ctx, read(ctx).map { it.copy(alertPhotoSent = true, alertLocationSent = true) })
+
     @Synchronized
     fun deleteAll(ctx: Context) {
         photoDir(ctx).listFiles()?.forEach { it.delete() }
@@ -75,6 +85,9 @@ object IntruderLog {
                 lon = if (o.has("lon")) o.getDouble("lon") else null,
                 accuracyMeters = if (o.has("acc")) o.getDouble("acc").toFloat() else null,
                 locationOff = o.optBoolean("locOff", false),
+                // Records from before Telegram alerts existed count as already handled
+                alertPhotoSent = o.optBoolean("tgPhoto", !o.has("tgPhoto")),
+                alertLocationSent = o.optBoolean("tgLoc", !o.has("tgLoc")),
             )
         }
     }
@@ -89,6 +102,8 @@ object IntruderLog {
                 r.lon?.let { put("lon", it) }
                 r.accuracyMeters?.let { put("acc", it.toDouble()) }
                 if (r.locationOff) put("locOff", true)
+                put("tgPhoto", r.alertPhotoSent)
+                put("tgLoc", r.alertLocationSent)
             })
         }
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, array.toString()).commit()

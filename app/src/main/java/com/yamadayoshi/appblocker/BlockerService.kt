@@ -53,6 +53,8 @@ class BlockerService : AccessibilityService() {
         }
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenReceiver, filter, RECEIVER_NOT_EXPORTED)
         else registerReceiver(screenReceiver, filter)
+        // Reports "blocking is back on" if it had been turned off
+        BlockingWatch.check(this)
     }
 
     override fun onDestroy() {

@@ -17,6 +17,35 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("intruder_detection", false)
         set(v) = sp.edit().putBoolean("intruder_detection", v).apply()
 
+    /** Telegram bot token, stored encrypted (see [SecretBox]). Null when not set up. */
+    var telegramToken: String?
+        get() = sp.getString("tg_token", null)?.let(SecretBox::decrypt)
+        set(v) = sp.edit().apply {
+            if (v == null) remove("tg_token") else putString("tg_token", SecretBox.encrypt(v))
+        }.apply()
+
+    /** Telegram chat that receives the alerts (the user's private chat with their bot). */
+    var telegramChatId: Long?
+        get() = if (sp.contains("tg_chat")) sp.getLong("tg_chat", 0) else null
+        set(v) = sp.edit().apply { if (v == null) remove("tg_chat") else putLong("tg_chat", v) }.apply()
+
+    /** The bot's @username, for display. */
+    var telegramBot: String?
+        get() = sp.getString("tg_bot", null)
+        set(v) = sp.edit().putString("tg_bot", v).apply()
+
+    /** "Blocking was turned off" was already reported (cleared when it's back on). */
+    var blockingOffReported: Boolean
+        get() = sp.getBoolean("blocking_off_reported", false)
+        set(v) = sp.edit().putBoolean("blocking_off_reported", v).commit().let { }
+
+    /** A ready Telegram client, or null if alerts aren't set up. */
+    fun telegram(): Telegram? {
+        val token = telegramToken ?: return null
+        val chat = telegramChatId ?: return null
+        return Telegram(token, chat)
+    }
+
     /** Consecutive wrong unlock/recovery attempts so far. */
     val failedAttempts: Int get() = sp.getInt(KEY_FAILS, 0)
 
@@ -58,8 +87,8 @@ class Prefs(context: Context) {
     fun checkSecret(value: String): Boolean = sp.getString("pin_hash", null) == hash(lockType, value)
 
     /**
-     * Rate-limited unlock attempt: after [FREE_ATTEMPTS] consecutive failures,
-     * each new failure imposes an increasingly long wait (see [LOCKOUT_STEPS]).
+     * Rate-limited unlock attempt: every [ATTEMPTS_PER_CYCLE]th consecutive
+     * failure starts a [LOCKOUT_MS] wait.
      * The counter is persisted, so closing the app doesn't reset it.
      */
     fun attempt(value: String): Boolean {
@@ -109,9 +138,8 @@ class Prefs(context: Context) {
     private fun registerFailure() {
         val fails = sp.getInt(KEY_FAILS, 0) + 1
         val edit = sp.edit().putInt(KEY_FAILS, fails)
-        if (fails >= FREE_ATTEMPTS) {
-            val step = (fails - FREE_ATTEMPTS).coerceAtMost(LOCKOUT_STEPS.lastIndex)
-            val duration = LOCKOUT_STEPS[step]
+        if (fails % ATTEMPTS_PER_CYCLE == 0) {
+            val duration = LOCKOUT_MS
             edit.putLong(KEY_UNTIL, System.currentTimeMillis() + duration)
                 .putLong(KEY_DURATION, duration)
         }
@@ -148,10 +176,14 @@ class Prefs(context: Context) {
         const val LOCK_PIN = "pin"
         const val LOCK_PATTERN = "pattern"
 
-        /** Failures allowed before the first lockout. */
-        const val FREE_ATTEMPTS = 5
-        /** Lockouts from the 5th failure on: 30 s, 1 min, 5 min, 15 min, then 1 h. */
-        private val LOCKOUT_STEPS = longArrayOf(30_000, 60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000)
+        /**
+         * Wrong attempts come in cycles: every 3rd consecutive failure starts a
+         * 1-minute wait and an intruder capture (see IntruderCapture). Kept short
+         * on purpose: someone who keeps trying keeps producing photos/locations,
+         * while a 6+ digit PIN still takes months to brute-force at 3 tries a minute.
+         */
+        const val ATTEMPTS_PER_CYCLE = 3
+        private const val LOCKOUT_MS = 60_000L
         private const val KEY_FAILS = "failed_attempts"
         private const val KEY_UNTIL = "lockout_until"
         private const val KEY_DURATION = "lockout_duration"

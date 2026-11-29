@@ -128,12 +128,6 @@ class MainActivity : AppCompatActivity() {
             updateStatus()
         }
 
-        val hideSwitch = findViewById<MaterialSwitch>(R.id.switchHideNotifs)
-        hideSwitch.isChecked = prefs.hideNotifications
-        hideSwitch.setOnCheckedChangeListener { _, checked ->
-            prefs.hideNotifications = checked
-            updateStatus()
-        }
         findViewById<Button>(R.id.btnNotifAccess).setOnClickListener { openNotificationAccess() }
 
         findViewById<Button>(R.id.btnMenu).setOnClickListener { showMenu(it) }
@@ -161,7 +155,6 @@ class MainActivity : AppCompatActivity() {
             ).show()
             saveBlocked()
         }
-        findViewById<Button>(R.id.btnUnblockAll).setOnClickListener { confirmUnblockAll() }
     }
 
     override fun onResume() {
@@ -377,13 +370,6 @@ class MainActivity : AppCompatActivity() {
 
         val notifAccess = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
         val hideOn = prefs.hideNotifications
-        findViewById<TextView>(R.id.hideNotifsDesc).setText(
-            when {
-                !hideOn -> R.string.hide_notifs_desc_off
-                !notifAccess -> R.string.hide_notifs_desc_access
-                else -> R.string.hide_notifs_desc_on
-            }
-        )
         findViewById<View>(R.id.btnNotifAccess).visibility =
             if (hideOn && !notifAccess) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.countLabel).text =
@@ -403,13 +389,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun isAccessibilityServiceEnabled(): Boolean {
-        val expected = ComponentName(this, BlockerService::class.java).flattenToString()
-        val enabled = Settings.Secure.getString(
-            contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: return false
-        return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
-    }
+    private fun isAccessibilityServiceEnabled() = BlockingWatch.isBlockerEnabled(this)
 
     private fun loadLaunchableApps(): List<AppEntry> {
         val pm = packageManager
@@ -424,10 +404,26 @@ class MainActivity : AppCompatActivity() {
 
     private fun showMenu(anchor: View) {
         PopupMenu(this, anchor).apply {
+            // Settings that don't need to take space on the main screen
+            menu.add(R.string.hide_notifs_title)
+                .setCheckable(true)
+                .setChecked(prefs.hideNotifications)
+                .setOnMenuItemClickListener {
+                    prefs.hideNotifications = !prefs.hideNotifications
+                    val hasAccess = NotificationManagerCompat.getEnabledListenerPackages(this@MainActivity)
+                        .contains(packageName)
+                    if (prefs.hideNotifications && !hasAccess) openNotificationAccess()
+                    updateStatus()
+                    true
+                }
+            menu.add(R.string.unblock_all)
+                .setOnMenuItemClickListener { confirmUnblockAll(); true }
             menu.add(R.string.menu_change_lock)
                 .setOnMenuItemClickListener { chooseLockType(); true }
             menu.add(R.string.menu_intruders)
                 .setOnMenuItemClickListener { showIntruders(); true }
+            menu.add(R.string.menu_telegram)
+                .setOnMenuItemClickListener { showTelegram(); true }
             menu.add(R.string.menu_new_recovery)
                 .setOnMenuItemClickListener { showRecoveryCode(RecoveryCode.generate()); true }
             menu.add(R.string.menu_disguise)
@@ -491,7 +487,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showDisguiseDialog() {
-        val options = Disguise.entries.filter { it != Disguise.HIDDEN }
+        val options = Disguise.entries
         val current = Disguise.current(this)
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.menu_disguise)
@@ -508,6 +504,94 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, getString(R.string.disguise_applied, target.launcherName(this)), Toast.LENGTH_LONG).show()
     }
 
+    // ---- Telegram alerts ----------------------------------------------------
+
+    /** Menu entry: connect a Telegram bot, or show its status. */
+    private fun showTelegram() {
+        if (prefs.telegram() == null) showTelegramSetup() else showTelegramStatus()
+    }
+
+    private fun showTelegramStatus() {
+        var message = getString(R.string.tg_status_msg, prefs.telegramBot ?: "bot", Prefs.ATTEMPTS_PER_CYCLE)
+        if (!prefs.intruderDetection) message += "\n\n" + getString(R.string.tg_needs_intruder)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.menu_telegram)
+            .setMessage(message)
+            .setPositiveButton(R.string.tg_send_test) { _, _ ->
+                val telegram = prefs.telegram() ?: return@setPositiveButton
+                Thread {
+                    val ok = telegram.sendMessage(getString(R.string.tg_test_message))
+                    runOnUiThread {
+                        Toast.makeText(this, if (ok) R.string.tg_test_sent else R.string.tg_network_error, Toast.LENGTH_LONG).show()
+                    }
+                }.start()
+            }
+            .setNeutralButton(R.string.tg_disconnect) { _, _ ->
+                prefs.telegramToken = null
+                prefs.telegramChatId = null
+                prefs.telegramBot = null
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
+        sensitiveDialogs += dialog
+    }
+
+    private fun showTelegramSetup() {
+        val field = TextInputEditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or
+                InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            typeface = Typeface.MONOSPACE
+        }
+        val layout = TextInputLayout(this).apply {
+            hint = getString(R.string.tg_token_hint)
+            setPadding(48, 16, 48, 0)
+            addView(field)
+        }
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.menu_telegram)
+            .setMessage(R.string.tg_setup_msg)
+            .setView(layout)
+            .setPositiveButton(R.string.tg_connect, null)
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+        sensitiveDialogs += dialog
+        val connect = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        // Handle the click ourselves so errors keep the dialog open
+        connect.setOnClickListener {
+            val token = field.text?.toString()?.trim().orEmpty()
+            if (token.isEmpty()) return@setOnClickListener
+            connect.isEnabled = false
+            layout.error = null
+            layout.helperText = getString(R.string.tg_connecting)
+            Thread {
+                val result = runCatching {
+                    val bot = Telegram.botUsername(token) ?: return@runCatching getString(R.string.tg_invalid_token) to null
+                    val chat = Telegram.findChatId(token) ?: return@runCatching getString(R.string.tg_no_chat, bot) to null
+                    if (!Telegram(token, chat).sendMessage(getString(R.string.tg_test_message))) {
+                        return@runCatching getString(R.string.tg_network_error) to null
+                    }
+                    null to Triple(token, chat, bot)
+                }.getOrElse { getString(R.string.tg_network_error) to null }
+                runOnUiThread {
+                    connect.isEnabled = true
+                    layout.helperText = null
+                    val (error, ok) = result
+                    if (ok == null) {
+                        layout.error = error
+                        return@runOnUiThread
+                    }
+                    // Records from before connecting aren't sent
+                    IntruderLog.markAllAlerted(this)
+                    prefs.telegramToken = ok.first
+                    prefs.telegramChatId = ok.second
+                    prefs.telegramBot = ok.third
+                    dialog.dismiss()
+                    Toast.makeText(this, R.string.tg_connected_toast, Toast.LENGTH_LONG).show()
+                }
+            }.start()
+        }
+    }
+
     // ---- Intruder detection -------------------------------------------------
 
     /** Menu entry: explains and turns on intruder detection, or shows the log. */
@@ -515,7 +599,7 @@ class MainActivity : AppCompatActivity() {
         if (!prefs.intruderDetection) {
             val dialog = MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.menu_intruders)
-                .setMessage(getString(R.string.intruder_intro_msg, IntruderCapture.FIRST_AT))
+                .setMessage(getString(R.string.intruder_intro_msg, Prefs.ATTEMPTS_PER_CYCLE))
                 .setPositiveButton(R.string.turn_on) { _, _ ->
                     intruderPermissions.launch(
                         arrayOf(
@@ -536,7 +620,7 @@ class MainActivity : AppCompatActivity() {
             setOnItemClickListener { _, _, pos, _ -> showIntruderRecord(records[pos]) }
         }
         val empty = TextView(this).apply {
-            text = getString(R.string.intruder_log_empty, IntruderCapture.FIRST_AT)
+            text = getString(R.string.intruder_log_empty, Prefs.ATTEMPTS_PER_CYCLE)
             setPadding(64, 32, 64, 0)
         }
         val builder = MaterialAlertDialogBuilder(this)
