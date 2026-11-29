@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files App Blocker may share with other apps (only on the user's request) -->
+<paths>
+    <files-path name="intruders" path="intruders/" />
+</paths>

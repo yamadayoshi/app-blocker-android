@@ -1,0 +1,7 @@
+<resources>
+    <!-- Disguise names. English by default; Portuguese in values-pt. -->
+    <string name="disguise_calculator">Calculator</string>
+    <string name="disguise_notes">Notes</string>
+    <string name="disguise_weather">Weather</string>
+    <string name="tile_label">Lock</string>
+</resources>

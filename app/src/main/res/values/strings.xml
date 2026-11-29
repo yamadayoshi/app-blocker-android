@@ -1,0 +1,126 @@
+<resources>
+    <!-- Default language: English. Portuguese translation in values-pt/strings.xml -->
+    <string name="app_name">App Blocker</string>
+    <string name="service_label">App Blocker – app blocking</string>
+    <string name="service_description">Detects when an app on your block list is opened and shows the block screen. No screen content is read.</string>
+
+    <!-- Main screen -->
+    <string name="more_options">More options</string>
+    <string name="blocking_enabled">Blocking enabled</string>
+    <string name="enable_accessibility">Enable accessibility permission</string>
+    <string name="search_apps">Search apps</string>
+    <string name="block_all">Block all</string>
+    <string name="unblock_all">Unblock all</string>
+    <string name="all_blocked_toast">All apps blocked</string>
+    <string name="count_blocked">%1$d of %2$d blocked</string>
+    <string name="app_status_blocked">Blocked</string>
+    <string name="app_status_allowed">Allowed</string>
+
+    <!-- Status card -->
+    <string name="status_permission_title">Permission required</string>
+    <string name="status_permission_desc">Turn on the accessibility service for blocking to work.</string>
+    <string name="status_paused_title">Blocking paused</string>
+    <string name="status_paused_desc">No apps are being blocked right now.</string>
+    <string name="status_active_title">Blocking active</string>
+    <string name="status_none_selected">No apps selected</string>
+    <plurals name="apps_blocked">
+        <item quantity="one">%d app blocked</item>
+        <item quantity="other">%d apps blocked</item>
+    </plurals>
+
+    <!-- Lock screen when opening the app -->
+    <string name="lock_title_pin">Enter your PIN</string>
+    <string name="lock_title_pattern">Draw your pattern</string>
+    <string name="lock_subtitle">to open the blocking settings</string>
+
+    <!-- Menu and secret setup -->
+    <string name="menu_change_lock">Change PIN or pattern</string>
+    <string name="menu_disguise">App icon and name</string>
+    <string name="choose_lock_title">How do you want to unlock?</string>
+    <string name="lock_type_pin">PIN (numbers)</string>
+    <string name="lock_type_pattern">Pattern</string>
+    <string name="cancel">Cancel</string>
+    <string name="new_pin">New PIN</string>
+    <string name="new_pattern">New pattern</string>
+    <string name="pin_rule">Use %1$d to %2$d digits.</string>
+    <string name="pattern_rule">Connect at least %d dots.</string>
+    <string name="confirm_pin">Confirm PIN</string>
+    <string name="confirm_pattern">Confirm pattern</string>
+    <string name="confirm_pin_msg">Enter the same PIN again.</string>
+    <string name="confirm_pattern_msg">Draw the same pattern again.</string>
+    <string name="lock_mismatch">Doesn\'t match. Start over.</string>
+    <string name="pin_saved">PIN saved</string>
+    <string name="pattern_saved">Pattern saved</string>
+
+    <!-- Disguise -->
+    <string name="disguise_default_option">%s (default)</string>
+    <string name="disguise_applied">The app now appears as “%s”. It may take a few seconds.</string>
+
+    <!-- Block screen -->
+    <string name="this_app">This app</string>
+    <string name="app_is_blocked">%s is blocked</string>
+    <string name="go_home">Go to home screen</string>
+    <string name="unlock_app">Unlock</string>
+
+    <!-- PIN keypad and pattern grid -->
+    <string name="key_delete">Delete</string>
+    <string name="key_confirm">Confirm</string>
+    <string name="pin_incorrect">Incorrect PIN</string>
+    <string name="pin_min">At least %d digits</string>
+    <string name="pattern_incorrect">Incorrect pattern</string>
+    <string name="pattern_min">Connect at least %d dots</string>
+    <string name="lockout_message">Too many attempts. Try again in %s</string>
+    <string name="pin_too_easy">Too easy to guess. Avoid sequences, repeated digits and dates.</string>
+    <string name="weak_secret_title">Make it stronger</string>
+    <string name="weak_secret_msg">Your current PIN or pattern is shorter than the new minimum of %d. Create a stronger one now?</string>
+    <string name="update">Update</string>
+    <string name="later">Later</string>
+    <string name="setup_intro">A PIN or pattern is required to protect your blocking settings.</string>
+    <string name="recovery_title">Your recovery code</string>
+    <string name="recovery_msg">If you forget your PIN or pattern, this code lets you create a new one without losing your settings.\n\nWrite it down or take a photo and keep it somewhere safe. It won\'t be shown again.</string>
+    <string name="recovery_saved_button">I\'ve saved it</string>
+    <string name="recovery_saved_toast">Recovery code saved</string>
+    <string name="forgot_secret">Forgot your PIN or pattern?</string>
+    <string name="recover_title">Recover access</string>
+    <string name="recover_msg">Enter the recovery code you saved when you set up your PIN or pattern.</string>
+    <string name="recover_hint">Recovery code</string>
+    <string name="recover_button">Recover</string>
+    <string name="recover_wrong">Incorrect code</string>
+    <string name="recover_ok">Code accepted. Create a new PIN or pattern. A new recovery code will be shown after.</string>
+    <string name="menu_new_recovery">New recovery code</string>
+    <string name="overlay_blocked">%s is blocked</string>
+    <string name="use_my_list">Use my list</string>
+    <string name="my_list_toast">Back to your list (%d apps)</string>
+    <string name="status_all_blocked">All apps blocked</string>
+    <string name="count_block_all">All apps blocked · your list: %d saved</string>
+    <string name="app_status_blocked_all">Blocked (Block all)</string>
+    <string name="confirm_unblock_title">Unblock all apps?</string>
+    <string name="confirm_unblock_msg">This turns off Block all and clears your list (%d apps). You\'ll need to pick them again.</string>
+    <string name="notif_service_label">App Blocker – hide notifications</string>
+    <string name="hide_notifs_title">Hide notifications from blocked apps</string>
+    <string name="hide_notifs_desc_on">Previews and codes (e.g. SMS) from blocked apps are removed as soon as they arrive. They stay inside the app.</string>
+    <string name="hide_notifs_desc_access">Needs notification access to work.</string>
+    <string name="hide_notifs_desc_off">Off: notifications from blocked apps show normally, including message previews.</string>
+    <string name="grant_notif_access">Allow notification access</string>
+    <string name="menu_intruders">Intruder detection</string>
+    <string name="intruder_intro_msg">After %d wrong PIN, pattern or recovery code attempts in a row, App Blocker takes a photo with the front camera and records the location.\n\nRecords stay only on this phone, protected by your PIN, and are deleted after 30 days.\n\nAndroid shows a green dot while the camera is in use.</string>
+    <string name="turn_on">Turn on</string>
+    <string name="turn_off">Turn off</string>
+    <string name="close">Close</string>
+    <string name="delete">Delete</string>
+    <string name="delete_all">Delete all</string>
+    <string name="intruder_on_toast">Intruder detection on</string>
+    <string name="intruder_perm_denied">Camera or location permission is needed</string>
+    <string name="intruder_log_title">Intruders (%d)</string>
+    <string name="intruder_log_empty">No intruders recorded. Records appear here after %d wrong attempts in a row.</string>
+    <string name="intruder_location">Location: %1$.5f, %2$.5f (±%3$d m)</string>
+    <string name="intruder_no_location">No location</string>
+    <string name="intruder_no_photo">No photo</string>
+    <string name="open_map">Open map</string>
+    <string name="intruder_location_was_off">No location: it was turned off on the phone</string>
+    <string name="save_to_gallery">Save to Gallery</string>
+    <string name="share">Share</string>
+    <string name="saved_to_gallery">Saved to Gallery (Pictures/App Blocker)</string>
+    <string name="save_failed">Couldn\'t save the photo</string>
+    <string name="share_text">App Blocker – intruder detected\n%1$s\n%2$s</string>
+</resources>

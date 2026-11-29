@@ -1,0 +1,125 @@
+<resources>
+    <string name="service_label">App Blocker – bloqueio de apps</string>
+    <string name="service_description">Detecta quando um app da sua lista de bloqueio é aberto e mostra a tela de bloqueio. Nenhum conteúdo da tela é lido.</string>
+
+    <!-- Main screen -->
+    <string name="more_options">Mais opções</string>
+    <string name="blocking_enabled">Bloqueio ativado</string>
+    <string name="enable_accessibility">Ativar permissão de acessibilidade</string>
+    <string name="search_apps">Buscar apps</string>
+    <string name="block_all">Bloquear todos</string>
+    <string name="unblock_all">Liberar todos</string>
+    <string name="all_blocked_toast">Todos os apps bloqueados</string>
+    <string name="count_blocked">%1$d de %2$d bloqueados</string>
+    <string name="app_status_blocked">Bloqueado</string>
+    <string name="app_status_allowed">Liberado</string>
+
+    <!-- Status card -->
+    <string name="status_permission_title">Permissão necessária</string>
+    <string name="status_permission_desc">Ative o serviço de acessibilidade para o bloqueio funcionar.</string>
+    <string name="status_paused_title">Bloqueio pausado</string>
+    <string name="status_paused_desc">Nenhum app está sendo bloqueado agora.</string>
+    <string name="status_active_title">Bloqueio ativo</string>
+    <string name="status_none_selected">Nenhum app selecionado</string>
+    <plurals name="apps_blocked">
+        <item quantity="one">%d app bloqueado</item>
+        <item quantity="many">%d apps bloqueados</item>
+        <item quantity="other">%d apps bloqueados</item>
+    </plurals>
+
+    <!-- Lock screen when opening the app -->
+    <string name="lock_title_pin">Digite seu PIN</string>
+    <string name="lock_title_pattern">Desenhe seu padrão</string>
+    <string name="lock_subtitle">para abrir as configurações do bloqueio</string>
+
+    <!-- Menu and secret setup -->
+    <string name="menu_change_lock">Alterar PIN ou desenho</string>
+    <string name="menu_disguise">Ícone e nome do app</string>
+    <string name="choose_lock_title">Como desbloquear?</string>
+    <string name="lock_type_pin">PIN (números)</string>
+    <string name="lock_type_pattern">Desenho</string>
+    <string name="cancel">Cancelar</string>
+    <string name="new_pin">Novo PIN</string>
+    <string name="new_pattern">Novo desenho</string>
+    <string name="pin_rule">Use de %1$d a %2$d dígitos.</string>
+    <string name="pattern_rule">Ligue pelo menos %d pontos.</string>
+    <string name="confirm_pin">Confirme o PIN</string>
+    <string name="confirm_pattern">Confirme o desenho</string>
+    <string name="confirm_pin_msg">Digite o mesmo PIN mais uma vez.</string>
+    <string name="confirm_pattern_msg">Desenhe o mesmo padrão mais uma vez.</string>
+    <string name="lock_mismatch">Não coincide. Comece de novo.</string>
+    <string name="pin_saved">PIN salvo</string>
+    <string name="pattern_saved">Desenho salvo</string>
+
+    <!-- Disguise -->
+    <string name="disguise_default_option">%s (padrão)</string>
+    <string name="disguise_applied">Agora o app aparece como “%s”. Pode levar alguns segundos.</string>
+
+    <!-- Block screen -->
+    <string name="this_app">Este app</string>
+    <string name="app_is_blocked">%s está bloqueado</string>
+    <string name="go_home">Voltar ao início</string>
+    <string name="unlock_app">Desbloquear</string>
+
+    <!-- PIN keypad and pattern grid -->
+    <string name="key_delete">Apagar</string>
+    <string name="key_confirm">Confirmar</string>
+    <string name="pin_incorrect">PIN incorreto</string>
+    <string name="pin_min">Mínimo de %d dígitos</string>
+    <string name="pattern_incorrect">Desenho incorreto</string>
+    <string name="pattern_min">Ligue pelo menos %d pontos</string>
+    <string name="lockout_message">Muitas tentativas. Tente de novo em %s</string>
+    <string name="pin_too_easy">Fácil demais de adivinhar. Evite sequências, dígitos repetidos e datas.</string>
+    <string name="weak_secret_title">Deixe mais seguro</string>
+    <string name="weak_secret_msg">Seu PIN ou desenho atual é menor que o novo mínimo de %d. Criar um mais forte agora?</string>
+    <string name="update">Atualizar</string>
+    <string name="later">Depois</string>
+    <string name="setup_intro">É obrigatório criar um PIN ou desenho para proteger as configurações do bloqueio.</string>
+    <string name="recovery_title">Seu código de recuperação</string>
+    <string name="recovery_msg">Se você esquecer o PIN ou desenho, este código permite criar um novo sem perder suas configurações.\n\nAnote ou tire uma foto e guarde em um lugar seguro. Ele não será mostrado de novo.</string>
+    <string name="recovery_saved_button">Já anotei</string>
+    <string name="recovery_saved_toast">Código de recuperação salvo</string>
+    <string name="forgot_secret">Esqueceu o PIN ou desenho?</string>
+    <string name="recover_title">Recuperar acesso</string>
+    <string name="recover_msg">Digite o código de recuperação que você anotou ao criar o PIN ou desenho.</string>
+    <string name="recover_hint">Código de recuperação</string>
+    <string name="recover_button">Recuperar</string>
+    <string name="recover_wrong">Código incorreto</string>
+    <string name="recover_ok">Código aceito. Crie um novo PIN ou desenho. Um novo código de recuperação será mostrado depois.</string>
+    <string name="menu_new_recovery">Novo código de recuperação</string>
+    <string name="overlay_blocked">%s está bloqueado</string>
+    <string name="use_my_list">Usar minha lista</string>
+    <string name="my_list_toast">De volta à sua lista (%d apps)</string>
+    <string name="status_all_blocked">Todos os apps bloqueados</string>
+    <string name="count_block_all">Todos bloqueados · sua lista: %d salvos</string>
+    <string name="app_status_blocked_all">Bloqueado (todos)</string>
+    <string name="confirm_unblock_title">Liberar todos os apps?</string>
+    <string name="confirm_unblock_msg">Isso desliga o Bloquear todos e apaga sua lista (%d apps). Você vai precisar marcá-los de novo.</string>
+    <string name="notif_service_label">App Blocker – ocultar notificações</string>
+    <string name="hide_notifs_title">Ocultar notificações de apps bloqueados</string>
+    <string name="hide_notifs_desc_on">Prévias e códigos (ex.: SMS) de apps bloqueados são apagados assim que chegam. Eles continuam dentro do app.</string>
+    <string name="hide_notifs_desc_access">Precisa de acesso às notificações para funcionar.</string>
+    <string name="hide_notifs_desc_off">Desligado: notificações de apps bloqueados aparecem normalmente, com a prévia das mensagens.</string>
+    <string name="grant_notif_access">Permitir acesso às notificações</string>
+    <string name="menu_intruders">Detecção de intrusos</string>
+    <string name="intruder_intro_msg">Depois de %d tentativas erradas seguidas de PIN, desenho ou código de recuperação, o App Blocker tira uma foto com a câmera frontal e registra a localização.\n\nOs registros ficam só neste celular, protegidos pelo seu PIN, e são apagados após 30 dias.\n\nO Android mostra um ponto verde enquanto a câmera está em uso.</string>
+    <string name="turn_on">Ativar</string>
+    <string name="turn_off">Desativar</string>
+    <string name="close">Fechar</string>
+    <string name="delete">Apagar</string>
+    <string name="delete_all">Apagar tudo</string>
+    <string name="intruder_on_toast">Detecção de intrusos ativada</string>
+    <string name="intruder_perm_denied">É preciso permitir a câmera ou a localização</string>
+    <string name="intruder_log_title">Intrusos (%d)</string>
+    <string name="intruder_log_empty">Nenhum intruso registrado. Os registros aparecem aqui após %d tentativas erradas seguidas.</string>
+    <string name="intruder_location">Localização: %1$.5f, %2$.5f (±%3$d m)</string>
+    <string name="intruder_no_location">Sem localização</string>
+    <string name="intruder_no_photo">Sem foto</string>
+    <string name="open_map">Abrir no mapa</string>
+    <string name="intruder_location_was_off">Sem localização: estava desligada no celular</string>
+    <string name="save_to_gallery">Salvar na Galeria</string>
+    <string name="share">Compartilhar</string>
+    <string name="saved_to_gallery">Salvo na Galeria (Imagens/App Blocker)</string>
+    <string name="save_failed">Não foi possível salvar a foto</string>
+    <string name="share_text">App Blocker – intruso detectado\n%1$s\n%2$s</string>
+</resources>
