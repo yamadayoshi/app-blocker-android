@@ -5,7 +5,7 @@ import android.content.Intent
 
 /**
  * Single source of truth for "is this app blocked right now?", shared by
- * BlockerService (opening apps) and NotificationGuardService (notifications).
+ * AppWatchService (opening apps) and NotificationGuardService (notifications).
  */
 class BlockPolicy(private val context: Context, private val prefs: Prefs) {
 

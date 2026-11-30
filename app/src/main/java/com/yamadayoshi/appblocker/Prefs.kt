@@ -35,6 +35,11 @@ class Prefs(context: Context) {
         set(v) = sp.edit().putString("tg_bot", v).apply()
 
     /** "Blocking was turned off" was already reported (cleared when it's back on). */
+    /** Set while AppWatchService runs; still true after a kill (no onDestroy), e.g. force-stop. */
+    var watchRunning: Boolean
+        get() = sp.getBoolean("watch_running", false)
+        set(v) = sp.edit().putBoolean("watch_running", v).commit().let { }
+
     var blockingOffReported: Boolean
         get() = sp.getBoolean("blocking_off_reported", false)
         set(v) = sp.edit().putBoolean("blocking_off_reported", v).commit().let { }
@@ -159,7 +164,7 @@ class Prefs(context: Context) {
 
     /**
      * App unlocked with the PIN/pattern for the current visit only. Cleared by
-     * BlockerService as soon as the user leaves that app or the screen turns
+     * AppWatchService as soon as the user leaves that app or the screen turns
      * off, so the next visit asks again.
      */
     var unlockedApp: String?

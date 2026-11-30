@@ -117,9 +117,7 @@ class MainActivity : AppCompatActivity() {
             if (checked) startSetup(if (id == R.id.setupTypePattern) Prefs.LOCK_PATTERN else Prefs.LOCK_PIN)
         }
 
-        findViewById<Button>(R.id.btnAccessibility).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
+        findViewById<Button>(R.id.btnPermissions).setOnClickListener { openMissingPermission() }
 
         val switch = findViewById<MaterialSwitch>(R.id.switchEnabled)
         switch.isChecked = prefs.enabled
@@ -159,6 +157,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Starts blocking once its permissions are granted (e.g. back from Settings)
+        BlockingWatch.check(this)
         when {
             // A PIN/pattern is required before anything else can be seen or changed
             !prefs.hasLock -> showSetup()
@@ -335,7 +335,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateStatus() {
-        val serviceOn = isAccessibilityServiceEnabled()
+        val serviceOn = isBlockingRunning()
         val count = blocked.size
         val blockAll = prefs.blockAll
         findViewById<MaterialButton>(R.id.btnBlockAll).apply {
@@ -366,7 +366,10 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<TextView>(R.id.statusTitle).text = title
         findViewById<TextView>(R.id.statusSubtitle).text = subtitle
-        findViewById<View>(R.id.btnAccessibility).visibility = if (serviceOn) View.GONE else View.VISIBLE
+        findViewById<MaterialButton>(R.id.btnPermissions).apply {
+            visibility = if (serviceOn) View.GONE else View.VISIBLE
+            setText(if (!BlockingWatch.hasUsageAccess(this@MainActivity)) R.string.grant_usage_access else R.string.grant_overlay)
+        }
 
         val notifAccess = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
         val hideOn = prefs.hideNotifications
@@ -389,7 +392,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun isAccessibilityServiceEnabled() = BlockingWatch.isBlockerEnabled(this)
+    private fun isBlockingRunning() = BlockingWatch.isBlockerEnabled(this)
+
+    /** Opens the Settings screen for the first permission blocking still needs. */
+    private fun openMissingPermission() {
+        val appUri = Uri.parse("package:$packageName")
+        val intent = if (!BlockingWatch.hasUsageAccess(this)) {
+            Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, appUri)
+        } else {
+            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, appUri)
+        }
+        // Some phones don't support opening the page for a single app
+        runCatching { startActivity(intent) }.onFailure { startActivity(Intent(intent.action)) }
+    }
 
     private fun loadLaunchableApps(): List<AppEntry> {
         val pm = packageManager

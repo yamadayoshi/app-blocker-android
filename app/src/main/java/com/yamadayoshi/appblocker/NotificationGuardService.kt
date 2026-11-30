@@ -1,11 +1,10 @@
 package com.yamadayoshi.appblocker
 
+import android.app.AppOpsManager
 import android.app.Notification
 import android.content.SharedPreferences
-import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
@@ -34,25 +33,25 @@ class NotificationGuardService : NotificationListenerService() {
         policy = BlockPolicy(this, prefs)
     }
 
-    // Blocking turned off from Settings is noticed right away
-    private val accessibilityObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
-        override fun onChange(selfChange: Boolean) = BlockingWatch.check(this@NotificationGuardService)
+    // Usage access or "display over other apps" revoked from Settings is noticed right away
+    private val permissionWatcher = AppOpsManager.OnOpChangedListener { _, pkg ->
+        if (pkg == packageName) Handler(Looper.getMainLooper()).post { BlockingWatch.check(this) }
     }
 
     override fun onListenerConnected() {
         prefs.registerListener(prefsListener)
-        contentResolver.registerContentObserver(
-            Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, accessibilityObserver
-        )
+        val ops = getSystemService(AppOpsManager::class.java)
+        ops.startWatchingMode(AppOpsManager.OPSTR_GET_USAGE_STATS, packageName, permissionWatcher)
+        ops.startWatchingMode(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, packageName, permissionWatcher)
         sweep()
         // Android reconnects this listener by itself after App Blocker is
-        // force-stopped (which turns blocking off), so a force-stop is noticed here
+        // force-stopped (which stops blocking), so blocking is restarted from here
         BlockingWatch.check(this)
     }
 
     override fun onListenerDisconnected() {
         prefs.unregisterListener(prefsListener)
-        contentResolver.unregisterContentObserver(accessibilityObserver)
+        getSystemService(AppOpsManager::class.java).stopWatchingMode(permissionWatcher)
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {

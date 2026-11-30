@@ -1,13 +1,10 @@
 <resources>
     <!-- Default language: English. Portuguese translation in values-pt/strings.xml -->
     <string name="app_name" translatable="false">App Blocker</string>
-    <string name="service_label">App Blocker – app blocking</string>
-    <string name="service_description">Detects when an app on your block list is opened and shows the block screen. No screen content is read.</string>
 
     <!-- Main screen -->
     <string name="more_options">More options</string>
     <string name="blocking_enabled">Blocking enabled</string>
-    <string name="enable_accessibility">Enable accessibility permission</string>
     <string name="search_apps">Search apps</string>
     <string name="block_all">Block all</string>
     <string name="unblock_all">Unblock all</string>
@@ -18,7 +15,7 @@
 
     <!-- Status card -->
     <string name="status_permission_title">Permission required</string>
-    <string name="status_permission_desc">Turn on the accessibility service for blocking to work.</string>
+    <string name="status_permission_desc">Allow usage access and display over other apps for blocking to work.</string>
     <string name="status_paused_title">Blocking paused</string>
     <string name="status_paused_desc">No apps are being blocked right now.</string>
     <string name="status_active_title">Blocking active</string>
@@ -88,7 +85,6 @@
     <string name="recover_wrong">Incorrect code</string>
     <string name="recover_ok">Code accepted. Create a new PIN or pattern. A new recovery code will be shown after.</string>
     <string name="menu_new_recovery">New recovery code</string>
-    <string name="overlay_blocked">%s is blocked</string>
     <string name="use_my_list">Use my list</string>
     <string name="my_list_toast">Back to your list (%d apps)</string>
     <string name="status_all_blocked">All apps blocked</string>
@@ -138,4 +134,9 @@
     <string name="tg_alert_caption">🚨 App Blocker: wrong PIN attempts on your phone\n%s</string>
     <string name="tg_blocking_off">⚠️ App Blocker: blocking was turned off (noticed %s). Blocked apps can be opened until it\'s back on.</string>
     <string name="tg_blocking_on">✅ App Blocker: blocking is back on (%s).</string>
+    <string name="grant_usage_access">Allow usage access</string>
+    <string name="grant_overlay">Allow display over other apps</string>
+    <string name="watch_channel">Blocking</string>
+    <string name="watch_notification">App Blocker is active</string>
+    <string name="tg_blocking_restarted">⚠️ App Blocker was stopped (e.g. force-stopped in Settings) and restarted itself (%s).</string>
 </resources>

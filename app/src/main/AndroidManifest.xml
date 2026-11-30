@@ -4,6 +4,15 @@
 
     <!-- Telegram alerts: sends intruder records to the user's own bot -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Blocking: usage access tells which app is in front (instead of an
+         accessibility service, which banking apps refuse to run with), and
+         "display over other apps" lets the block screen open from the background -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Intruder detection: front-camera photo and location after repeated wrong attempts -->
@@ -126,6 +135,26 @@
             </intent-filter>
         </service>
 
+        <!-- Watches the app in front and shows the block screen (see AppWatchService) -->
+        <service
+            android:name=".AppWatchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Detects which app is opened to show the App Blocker lock screen" />
+        </service>
+
+        <!-- Starts blocking after a reboot and after App Blocker is updated -->
+        <receiver
+            android:name=".StartReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Removes notifications from blocked apps (e.g. SMS code previews) -->
         <service
             android:name=".NotificationGuardService"
@@ -137,17 +166,5 @@
             </intent-filter>
         </service>
 
-        <service
-            android:name=".BlockerService"
-            android:exported="false"
-            android:label="@string/service_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config" />
-        </service>
     </application>
 </manifest>

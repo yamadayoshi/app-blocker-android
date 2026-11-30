@@ -14,8 +14,8 @@ blocker.
   visit: leaving the app or turning the screen off locks it again.
 - The system uninstall screen is blocked while anything is blocked, so App
   Blocker can't be removed from the home screen.
-- Google Discover (the feed left of the Samsung home screen) is closed when
-  the Google app is blocked.
+- Works alongside banking apps such as Nubank, which refuse to run while an
+  app has accessibility enabled: App Blocker doesn't use accessibility.
 - Notifications from blocked apps are removed as they arrive, so message
   previews and SMS codes can't be read from the shade or lock screen. Calls,
   alarms and ongoing notifications are never touched.
@@ -37,8 +37,8 @@ blocker.
 - **Telegram alerts** (optional): intruder photos and locations are sent to
   your own Telegram bot. Without internet they're queued and sent as soon as
   it's back, even after the app is closed or the phone restarts.
-  You're also told when blocking is turned off (including by force-stopping
-  App Blocker) and when it's back on.
+  You're also told when blocking is turned off, and when App Blocker was
+  force-stopped and restarted itself.
 
 **Discretion**
 - Launcher icon and name can be disguised as Calculator, Notes or Weather
@@ -53,11 +53,12 @@ English and Portuguese, following the device language.
 
 | Component | Role |
 |---|---|
-| `BlockerService` | Accessibility service. Watches which app comes to the foreground and shows `BlockActivity` over blocked ones. Reads only package and window class names, never screen content. |
+| `AppWatchService` | Foreground service. Every 0.3 s while the screen is on, reads which app is in front (usage access) and shows `BlockActivity` over blocked ones. Never reads screen content. |
+| `StartReceiver` | Starts blocking after a reboot and after updates. |
 | `BlockActivity` | The block screen, with the PIN/pattern to unlock the app for one visit. |
 | `NotificationGuardService` | Notification listener. Dismisses notifications from blocked apps, and notices when blocking is turned off. |
-| `BlockPolicy` | Single source of truth for "is this app blocked right now?", shared by both services. |
-| `BlockingWatch` | Detects blocking being turned off (or App Blocker force-stopped) and back on. |
+| `BlockPolicy` | Single source of truth for "is this app blocked right now?", shared by `AppWatchService` and `NotificationGuardService`. |
+| `BlockingWatch` | Keeps `AppWatchService` running (restarts it after a force-stop) and reports blocking going off or back on. |
 | `MainActivity` | Settings screen, lock screen and first-run setup. |
 | `Prefs` | Settings, PIN/pattern hash, attempt counter and lockouts. |
 | `PinRules` / `RecoveryCode` | Weak-PIN rules and recovery codes (unit-tested). |
@@ -101,7 +102,9 @@ off to install apps and use USB debugging.
 
 1. Open App Blocker and create a PIN or pattern, then save the recovery code
    it shows.
-2. **Enable accessibility permission** (from the app) so blocking works.
+2. Grant **usage access** and **display over other apps** (buttons in the app)
+   so blocking works. Usage access tells App Blocker which app is in front;
+   display over other apps lets it show the block screen.
 3. Optional, from the ⋮ menu:
    - *Hide notifications from blocked apps*: grant notification access.
    - *Intruder detection*: grant camera and location.
@@ -111,8 +114,8 @@ off to install apps and use USB debugging.
      sent.
 
 **Recommended**, so App Blocker itself can't be turned off:
-- Block **Settings** (or use *Block all*). From Settings anyone could
-  force-stop App Blocker or turn off its accessibility or notification access.
+- Block **Settings** (or use *Block all*). From Settings anyone could revoke
+  App Blocker's usage access, overlay or notification access.
 - On Samsung phones, turn on locking network and security settings while the
   phone is locked (*Lock screen* settings), so airplane mode and mobile data
   can't be switched off from the lock screen.
@@ -137,11 +140,11 @@ browser. A few things differ from installing with adb:
 1. **Allow the install.** Android asks to allow installing apps from that
    source (file manager or browser). On Samsung phones, **Auto Blocker** must
    be off.
-2. **Allow restricted settings (Android 13+).** Apps installed this way can't
-   be given accessibility or notification access until you allow it:
-   *Settings → Apps → App Blocker → ⋮ → Allow restricted settings*. On some
-   phones the ⋮ option only appears after trying to enable accessibility once.
-   Then enable accessibility and notification access as usual.
+2. **Allow restricted settings (Android 13+).** Apps installed this way may not
+   be given notification access (and, on some phones, other special
+   permissions) until you allow it: *Settings → Apps → App Blocker → ⋮ → Allow
+   restricted settings*. On some phones the ⋮ option only appears after trying
+   to grant the permission once.
 3. **Location can't be turned on automatically.** `WRITE_SECURE_SETTINGS` can
    only be granted through adb. Everything else works without it; intruder
    records just won't have a location while location is off. Either keep
@@ -197,9 +200,14 @@ uninstall the debug build first.
 - Heads-up notifications from blocked apps can flash for a split second before
   being dismissed. Turning off pop-up alerts for those apps avoids it.
 - Android shows a green dot while the camera takes an intruder photo.
-- **Force-stopping** App Blocker (*Settings → Apps*) turns blocking off until
-  it's turned back on; with Telegram alerts you're told within seconds. Keep
-  Settings blocked to prevent it.
+- A blocked app can show for a fraction of a second (about 0.1–0.3 s) before
+  the block screen covers it, since Android only lets regular apps check the
+  app in front periodically.
+- **Force-stopping** App Blocker stops blocking for a moment; it restarts by
+  itself within seconds (and tells you on Telegram) as long as notification
+  access is on.
+- Google Discover (the feed left of the Samsung home screen) isn't blocked:
+  it's part of the launcher, not a separate app screen.
 - **Airplane mode** can't be turned off by an app. Alerts wait in the queue
   until there's internet again.
 - **Location** is only read while App Blocker's PIN screen is open (Android

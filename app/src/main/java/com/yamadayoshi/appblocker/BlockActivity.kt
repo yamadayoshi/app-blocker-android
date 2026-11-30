@@ -94,7 +94,7 @@ class BlockActivity : AppCompatActivity() {
 
     private fun unlock() {
         val pkg = blockedPkg ?: return
-        // Allowed only until the user leaves the app (see BlockerService)
+        // Allowed only until the user leaves the app (see AppWatchService)
         prefs.unlockedApp = pkg
         packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it) }
         finish()

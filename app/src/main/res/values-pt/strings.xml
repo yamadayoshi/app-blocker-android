@@ -1,11 +1,8 @@
 <resources>
-    <string name="service_label">App Blocker – bloqueio de apps</string>
-    <string name="service_description">Detecta quando um app da sua lista de bloqueio é aberto e mostra a tela de bloqueio. Nenhum conteúdo da tela é lido.</string>
 
     <!-- Main screen -->
     <string name="more_options">Mais opções</string>
     <string name="blocking_enabled">Bloqueio ativado</string>
-    <string name="enable_accessibility">Ativar permissão de acessibilidade</string>
     <string name="search_apps">Buscar apps</string>
     <string name="block_all">Bloquear todos</string>
     <string name="unblock_all">Liberar todos</string>
@@ -16,7 +13,7 @@
 
     <!-- Status card -->
     <string name="status_permission_title">Permissão necessária</string>
-    <string name="status_permission_desc">Ative o serviço de acessibilidade para o bloqueio funcionar.</string>
+    <string name="status_permission_desc">Permita o acesso aos dados de uso e sobrepor a outros apps para o bloqueio funcionar.</string>
     <string name="status_paused_title">Bloqueio pausado</string>
     <string name="status_paused_desc">Nenhum app está sendo bloqueado agora.</string>
     <string name="status_active_title">Bloqueio ativo</string>
@@ -87,7 +84,6 @@
     <string name="recover_wrong">Código incorreto</string>
     <string name="recover_ok">Código aceito. Crie um novo PIN ou desenho. Um novo código de recuperação será mostrado depois.</string>
     <string name="menu_new_recovery">Novo código de recuperação</string>
-    <string name="overlay_blocked">%s está bloqueado</string>
     <string name="use_my_list">Usar minha lista</string>
     <string name="my_list_toast">De volta à sua lista (%d apps)</string>
     <string name="status_all_blocked">Todos os apps bloqueados</string>
@@ -137,4 +133,9 @@
     <string name="tg_alert_caption">🚨 App Blocker: tentativas erradas de PIN no seu celular\n%s</string>
     <string name="tg_blocking_off">⚠️ App Blocker: o bloqueio foi desligado (percebido %s). Os apps bloqueados podem ser abertos até ele voltar.</string>
     <string name="tg_blocking_on">✅ App Blocker: o bloqueio voltou a funcionar (%s).</string>
+    <string name="grant_usage_access">Permitir acesso aos dados de uso</string>
+    <string name="grant_overlay">Permitir sobrepor a outros apps</string>
+    <string name="watch_channel">Bloqueio</string>
+    <string name="watch_notification">App Blocker ativo</string>
+    <string name="tg_blocking_restarted">⚠️ O App Blocker foi parado (ex.: forçar parada nas Configurações) e se religou sozinho (%s).</string>
 </resources>
