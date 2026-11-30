@@ -88,6 +88,17 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 
 ## Build and install
 
+The `build.sh` script sets up the toolchain paths and runs the right Gradle
+tasks:
+
+```sh
+./build.sh            # unit tests + debug APK
+./build.sh release    # unit tests + lint + signed release APK, verified, with its SHA-256
+./build.sh install    # build and install the debug APK on a connected phone
+```
+
+Or call Gradle directly:
+
 ```sh
 ./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew installDebug         # build and install on a USB-connected device
