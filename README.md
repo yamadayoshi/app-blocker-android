@@ -219,6 +219,9 @@ uninstall the debug build first.
   access is on.
 - Google Discover (the feed left of the Samsung home screen) isn't blocked:
   it's part of the launcher, not a separate app screen.
+- **Location turned off:** intruder detection can only switch it on with a
+  permission granted once through adb (any install method; see *After
+  installing*). Without it, keep location on or records won't have one.
 - **Airplane mode** can't be turned off by an app. Alerts wait in the queue
   until there's internet again.
 - **Location** is only read while App Blocker's PIN screen is open (Android
